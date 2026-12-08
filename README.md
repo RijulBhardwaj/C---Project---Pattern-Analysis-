@@ -2,9 +2,37 @@
 
 A small C program that computes the sum of arithmetic, geometric, harmonic, squares, cubes and cosine series from a text menu, with input validation and exact integer results where possible.
 
-[![CI](https://github.com/RijulBhardwaj/c---project---pattern-analysis-/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/c---project---pattern-analysis-/actions/workflows/ci.yml)
+[![CI](https://github.com/RijulBhardwaj/c---project---pattern-analysis-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/c---project---pattern-analysis-/actions/workflows/ci.yml)
 
-## Example (real output)
+## Features
+
+- Seven series from one text menu: arithmetic, geometric, harmonic, harmonic with listed terms, sum of squares, sum of cubes and the cosine series.
+- Closed-form formulas with exact 64-bit integer results where possible (squares, cubes, A.P.).
+- Input validation: out-of-range values, non-numbers and missing input print a message on stderr and exit with status 1.
+- Long series are printed abbreviated (more than 20 terms).
+- Cosine option compares the partial sum against the C library `cos`.
+- Compiles warning-free with `-Wall -Wextra -pedantic`; CI builds with `-Werror`.
+
+## Use cases
+
+- Students learning series formulas or checking homework answers.
+- Teaching example of a small, warning-free C program with input validation and a shell test suite.
+- Seeing the truncation error of a Maclaurin partial sum against `cos` (see the cosine example above).
+
+Not a numerical library.
+
+## Quick start
+
+Requires a C compiler (gcc or clang) and make.
+
+```bash
+make            # builds ./series_sum
+./series_sum    # interactive menu
+echo "1 2 3 5" | ./series_sum
+make test       # runs tests/run_tests.sh
+```
+
+## Example output
 
 Captured from the built program (`make`, then piping the answers; prompts run together because stdin is piped):
 
@@ -21,38 +49,7 @@ $ echo "7 4 60" | ./series_sum         # cosine series, highest power 4, x=60 de
 The value of cos(60) using the library function = 0.500000
 ```
 
-## Quick start
-
-```bash
-make
-echo "1 2 3 5" | ./series_sum
-make test
-```
-
-## Who it's for
-
-Students learning series formulas or checking homework, and anyone who wants a small, warning-free C example with input validation and a shell test-suite. Not a numerical library.
-
-## Tests
-
-`make test` runs `tests/run_tests.sh`: 27 checks covering every menu option and invalid input (27 passed, 0 failed locally). CI builds with `-Werror` and runs the same on every push and pull request. No web UI, so there is no deploy step.
-
-## Metrics
-
-None measured beyond the test count above; there is no performance or accuracy benchmark. The cosine example shows the truncation error of a 4th-power partial sum (0.501796 vs 0.500000).
-
-## Limitations
-
-Fixed input ranges (see "Accepted ranges" below); results use `long long` and `double`, so very large inputs are rejected rather than computed. Interactive text menu only.
-
-## Data & licences
-
-No data files. No LICENSE file yet.
-
-## About this version
-
-The original program is kept unchanged as `CALCULATION-OF-SUM-OF-SERIES-FOR-QUEING-THEORY-FOR-PATTERN-ANALYSIS-OF-RAW-DATA`; `series_sum.c` is the cleaned version (LF line endings, input validation, no compiler warnings).
-## What it computes and the formulas
+## Series and formulas
 
 | Option | Series | Formula used |
 |---|---|---|
@@ -68,6 +65,16 @@ Input order per option: 1 asks first term, number of terms, common difference; 2
 
 Accepted ranges: A.P. |a|, |d| <= 1,000,000 and n <= 100,000; G.P. n <= 1,000 and |a|, |r| <= 1,000,000; harmonic n <= 10,000,000; squares and cubes n <= 50,000 (so the 64-bit result cannot overflow); cosine n in 0..40 and |x| <= 36,000 degrees. Anything else, a non-number, or missing input prints a message on stderr and exits with status 1.
 
+## Tests and CI
+
+`make test` runs `tests/run_tests.sh`: 27 checks covering every menu option and invalid input (27 passed, 0 failed locally). CI (`.github/workflows/ci.yml`) builds with `-Werror` and runs the same on every push and pull request. There is no web UI, so there is no deploy step.
+
+## Limitations
+
+- Fixed input ranges (see "Accepted ranges" above); results use `long long` and `double`, so very large inputs are rejected rather than computed.
+- Interactive text menu only.
+- No performance or accuracy benchmark; the cosine example shows the truncation error of a 4th-power partial sum (0.501796 vs 0.500000).
+
 ## Differences from the original program
 
 - G.P. sum: the original used r^(n+1) (the sum of n+1 terms); this version uses r^n, matching "n terms".
@@ -76,15 +83,16 @@ Accepted ranges: A.P. |a|, |d| <= 1,000,000 and n <= 100,000; G.P. n <= 1,000 an
 - Cosine: pi is `M_PI` (the original used 3.142), results print with 6 decimals, and the input is the highest even power (the original prompt called it a number of terms).
 - Input is validated (the original ignored `scanf` results) and values are wider types (`long long`, `double`).
 
-## Build, run, test
+The original program is kept unchanged as `CALCULATION-OF-SUM-OF-SERIES-FOR-QUEING-THEORY-FOR-PATTERN-ANALYSIS-OF-RAW-DATA`; `series_sum.c` is the cleaned version (LF line endings, input validation, no compiler warnings).
 
-Requires a C compiler (gcc or clang) and make.
+## Project structure
 
-```bash
-make            # builds ./series_sum with -Wall -Wextra -pedantic
-./series_sum    # interactive
-echo "1 2 3 5" | ./series_sum
-make test       # runs tests/run_tests.sh: 27 checks covering every menu option and invalid input
+```text
+series_sum.c        # cleaned program
+Makefile            # build and test targets
+tests/run_tests.sh  # 27 shell checks
+CALCULATION-OF-SUM-OF-SERIES-...  # original program, unchanged
+.github/workflows/ci.yml
 ```
 
-CI (`.github/workflows/ci.yml`) builds with `-Werror` and runs `make test` on every push.
+No data files and no LICENSE file yet.

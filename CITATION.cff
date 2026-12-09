@@ -2,7 +2,7 @@
 cff-version: 1.2.0
 message: "If you use or reference this project, please cite it as below."
 type: software
-title: "C program"
+title: "C Project Pattern Analysis"
 authors:
   - given-names: "Rijul"
     family-names: "Bhardwaj"
